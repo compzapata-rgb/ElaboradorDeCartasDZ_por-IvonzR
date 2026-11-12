@@ -522,13 +522,21 @@ function buildModel() {
   const body = textBlocks(extracted.rest,vecinal);
   blocks.push(...body);
   if (signers.length) {
-    if (body.at(-1)?.type === 'p') body.at(-1).keepNext = true;
-    blocks.push(para('Atentamente,',{align:vecinal?'left':'center',before:100,after:90,keepNext:true}),...signatureBlocks(signers,vecinal));
+    const closing = body.at(-1);
+    if (closing?.type === 'p') {
+      closing.keepNext = true;
+      // Keep a short closing paragraph with the signature without moving long paragraphs as a block.
+      closing.keepWithSignature = closing.runs.reduce((count,run) => count + run.text.length,0) <= 320;
+    }
+    blocks.push(para('Atentamente,',{align:vecinal?'left':'center',before:100,after:90,keepNext:true,keepWithSignature:true}),...signatureBlocks(signers,vecinal));
   }
-  return {layout:layout(),blocks,stats,bodyLength:body.length,hasSigners:signers.length>0,
+  const format = layout();
+  return {layout:format,blocks,photoPages:buildPhotoPages(format),stats,bodyLength:body.length,hasSigners:signers.length>0,
     title: options[kind].label};
 }
 
+const signatureLineWidth = 3118; // 5.5 cm in twips.
+const signatureSpace = 510;
 const px = twips => (twips / 15) + 'px';
 const alignCss = align => align === 'both' ? 'justify' : align || 'left';
 const bodyWidth = layout => 12240 - layout.left - layout.right;
@@ -562,8 +570,8 @@ function blockNode(block,layout,width) {
   }
   if (block.type === 'rule') {
     const line = el('div','signature-line');
-    line.style.height = px(740);
-    line.style.width = '90%';
+    line.style.height = px(signatureSpace);
+    line.style.width = px(signatureLineWidth);
     return line;
   }
   if (block.type === 'photo') {
@@ -630,25 +638,28 @@ function splitParagraph(block,length) {
   }
   return [{...block,runs:head,after:0,keepNext:false,continued:true},{...block,runs:tail,before:0}];
 }
-function appendPhotos(pages,layout) {
+function buildPhotoPages(layout) {
+  const pages = [];
   const per = Number(draft['per-page']);
   const columns = per === 4 ? 2 : 1;
   const height = Math.floor((bodyHeight(layout)-900)/2);
   for (let i=0;i<draft.photos.length;i+=per) {
-    const page = makePage(layout);
     const photos = draft.photos.slice(i,i+per);
     const rows = [];
     for (let j=0;j<photos.length;j+=columns) {
       rows.push(Array.from({length:columns},(_,k) => ({items:[{type:'photo',image:photos[j+k],height}]})));
     }
-    page.blocks.push(para('ANEXO FOTOGRÁFICO',{bold:true,size:280,line:360,align:'center',after:250}),{type:'photos-grid',rows});
-    page.blocks.forEach(b => page.content.append(blockNode(b,layout,bodyWidth(layout))));
-    pages.push(page.blocks);
+    pages.push([
+      para('ANEXO FOTOGRÁFICO',{bold:true,size:280,line:360,align:'center',after:250}),
+      {type:'photos-grid',rows}
+    ]);
   }
+  return pages;
 }
 
 function paginate(documentModel) {
-  const {layout,blocks} = documentModel;
+  const {layout,photoPages} = documentModel;
+  const blocks = [...documentModel.blocks];
   $('preview').replaceChildren();
   const pages = [];
   let page = makePage(layout);
@@ -746,7 +757,11 @@ function paginate(documentModel) {
     }
   }
   pages.push(page.blocks);
-  appendPhotos(pages,layout);
+  for (const blocks of photoPages) {
+    const annex = makePage(layout);
+    annex.content.append(...blocks.map(block => blockNode(block,layout,width)));
+    pages.push(blocks);
+  }
   return pages;
 }
 
@@ -770,7 +785,7 @@ function render() {
   model.pages = paginate(model);
   fit();
   const {dates,signature} = model.stats;
-  const notices = [model.pages.length + (model.pages.length===1?' página':' páginas') + ' · Papel carta'];
+  const notices = [model.pages.length + (model.pages.length===1?' página':' páginas') + ' en la vista previa · Papel carta. Word ajusta las páginas automáticamente.'];
   if (dates) notices.push('Fecha pegada reemplazada por la del formulario.');
   if (signature) notices.push('Firma pegada reemplazada por la del formulario.');
   if (!model.hasSigners) notices.push('Agrega al menos un firmante.');
@@ -819,7 +834,8 @@ function wordParagraph(block,layout,pageBreak=false) {
   const size = (block.size || layout.size)/10;
   const spacing = '<w:spacing w:before="'+(block.before || 0)+'" w:after="'+(block.after || 0)+'" w:line="'+(block.line || layout.line)+'" w:lineRule="exact"/>';
   const align = '<w:jc w:val="'+(block.align || 'left')+'"/>';
-  const props = '<w:pPr><w:widowControl w:val="0"/>' + (pageBreak?'<w:pageBreakBefore/>':'') + spacing + align + '</w:pPr>';
+  const props = '<w:pPr>' + (block.keepWithSignature?'<w:keepNext/>':'') + (pageBreak?'<w:pageBreakBefore/>':'') +
+    '<w:widowControl/>' + spacing + align + '</w:pPr>';
   const runs = block.runs.map(run => {
     const style = '<w:rPr><w:rFonts w:ascii="'+layout.font+'" w:hAnsi="'+layout.font+'" w:cs="'+layout.font+'"/>' +
       ((block.bold || run.bold)?'<w:b/>':'')+(run.italic?'<w:i/>':'')+'<w:sz w:val="'+Math.round(size)+'"/><w:szCs w:val="'+Math.round(size)+'"/>'+
@@ -845,6 +861,21 @@ function centeredDrawing(run,indent=0) {
   return '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:ind w:left="'+indent+'" w:right="'+indent+'"/><w:jc w:val="center"/>'+
     '<w:rPr><w:sz w:val="2"/></w:rPr></w:pPr>'+run+'</w:p>';
 }
+let signatureRuleImage;
+function wordSignatureRule(addPhoto) {
+  if (!signatureRuleImage) {
+    const canvas = el('canvas');
+    canvas.width = 312;
+    canvas.height = 3;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#222';
+    context.fillRect(0,0,canvas.width,canvas.height);
+    signatureRuleImage = {src:canvas.toDataURL('image/jpeg',.95),name:'Línea de firma'};
+  }
+  const run = addPhoto(signatureRuleImage,signatureLineWidth,15);
+  return '<w:p><w:pPr><w:spacing w:before="'+(signatureSpace-35)+'" w:after="0" w:line="35" w:lineRule="exact"/>'+
+    '<w:jc w:val="center"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr>'+run+'</w:p>';
+}
 function wordTable(block,layout,addPhoto) {
   const width = bodyWidth(layout);
   const widths = colWidths(block,width);
@@ -860,12 +891,7 @@ function wordTable(block,layout,addPhoto) {
         (prices && index===0?'<w:shd w:fill="EEF2F5"/>':'')+(photos?'<w:vAlign w:val="center"/>':'')+'</w:tcPr>';
       const contents = cell.items.map(item => {
         if (item.type === 'p') return wordParagraph(item,layout);
-        if (item.type === 'rule') {
-          const indent = Math.round((widths[i]-240)*.05);
-          return '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="0" w:color="222222"/></w:pBdr>'+
-            '<w:spacing w:before="0" w:after="0" w:line="725" w:lineRule="exact"/><w:ind w:left="'+indent+'" w:right="'+indent+'"/>'+
-            '<w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>';
-        }
+        if (item.type === 'rule') return wordSignatureRule(addPhoto);
         if (!item.image) return '<w:p/>';
         const {w,h} = dimensions(item.image,widths[i]-320,item.height-300);
         return centeredDrawing(addPhoto(item.image,w,h));
@@ -934,7 +960,7 @@ const relationship = (id,type,target,base=officeRel) => '<Relationship Id="'+id+
 const relationshipFile = entries => declaration+'<Relationships xmlns="'+pkgRel+'">'+entries.join('')+'</Relationships>';
 const jpeg = image => Uint8Array.from(atob(image.src.split(',')[1]),c => c.charCodeAt(0));
 function exportDocx(documentModel) {
-  const {layout,pages} = documentModel;
+  const {layout,blocks,photoPages} = documentModel;
   const entries = [], rels = [];
   let imageIndex = 0;
   function addPhoto(image,w,h) {
@@ -960,16 +986,16 @@ function exportDocx(documentModel) {
     entries.push(['word/header1.xml',declaration+'<w:hdr '+docNs+'>'+centeredDrawing(drawing('rLogo','Membrete',w,h,1),indent)+'</w:hdr>']);
     types.push('<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>');
   }
-  const body = pages.map((page,i) => page.map((block,j) => {
-    const start = i>0 && j===0;
-    if (block.type === 'p') return wordParagraph(block,layout,start);
-    const spacer = start ? wordParagraph(para('',{size:20,line:15}),layout,true) : '';
-    return spacer+wordTable(block,layout,addPhoto);
-  }).join('')).join('');
+  // Export whole paragraphs. Word lays out the letter using its own page metrics.
+  const body = blocks.map(block => block.type === 'p'
+    ? wordParagraph(block,layout)
+    : wordTable(block,layout,addPhoto)).join('');
+  const annexes = photoPages.map(([heading,grid]) =>
+    wordParagraph(heading,layout,true)+wordTable(grid,layout,addPhoto)).join('');
   const section = '<w:sectPr>'+(layout.header?'<w:headerReference w:type="default" r:id="rHeader"/>':'')+
     '<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="'+layout.top+'" w:bottom="'+layout.bottom+'" w:left="'+layout.left+
     '" w:right="'+layout.right+'" w:header="'+(layout.headerTop || 0)+'" w:footer="0" w:gutter="0"/></w:sectPr>';
-  entries.push(['word/document.xml',declaration+'<w:document '+docNs+'><w:body>'+body+section+'</w:body></w:document>']);
+  entries.push(['word/document.xml',declaration+'<w:document '+docNs+'><w:body>'+body+annexes+section+'</w:body></w:document>']);
   entries.push(['word/_rels/document.xml.rels',relationshipFile(rels)]);
   entries.push(['[Content_Types].xml',declaration+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+types.join('')+'</Types>']);
   entries.push(['_rels/.rels',relationshipFile([relationship('rMain','officeDocument','word/document.xml')])]);
