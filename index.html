@@ -128,37 +128,16 @@ body::before{background-size:auto 100vh;opacity:.13}
 @media(max-width:560px){.welcome-girl{width:155px}.hero .welcome-bubble{font-size:17px;padding:14px 19px}}
 @media(prefers-reduced-motion:reduce){.girl-body,.girl-wave,.girl-eyes{animation:none}}
 .assistant-panel{margin-bottom:20px}
-.assistant-heading{display:flex;justify-content:space-between;gap:18px;align-items:start;flex-wrap:wrap}
-.assistant-heading p{margin:0 0 15px;max-width:64ch;color:var(--muted)}
-.assistant-heading h3{margin:10px 0}
-.assistant-heading label{min-width:180px}
-#ai-access-settings{margin:0 0 14px}
-#ai-access-settings input{max-width:380px}
-.ai-conversation{max-height:390px;min-height:100px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:18px;background:#f1f5f9;border-radius:12px;margin-bottom:18px;overscroll-behavior:contain}
-.ai-message{align-self:flex-start;max-width:90%;padding:14px 17px;background:white;border:1px solid #d6e1ea;border-radius:14px;overflow-wrap:anywhere}
-.ai-message.user{align-self:flex-end;background:#e4eff8}
-.ai-message>strong{display:block;font-size:14px;margin-bottom:6px}
-.ai-message p{white-space:pre-wrap;margin:0 0 7px;font-size:17px;line-height:1.6}
-.ai-message p:last-child{margin:0}
-.ai-message-photos,.ai-attachments{display:flex;flex-wrap:wrap;gap:10px}
-.ai-message-photos img{width:90px;height:90px;object-fit:contain;border-radius:7px;background:white}
-#ai-message{min-height:105px;font-size:18px}
-.ai-composer-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
-.attach-label{display:block;margin:0;cursor:pointer}
-.attach-label input{max-width:250px;font-size:14px;margin-top:8px;background:white;color:var(--ink)}
-.ai-file{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--border);border-radius:8px;font-size:14px;margin-top:10px}
-.ai-file img{width:48px;height:48px;object-fit:contain}
-.ai-actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0 0}
-#ai-status{color:#214c70;line-height:1.5;font-size:15px;min-height:24px;margin:12px 0 0}
-#ai-version-area{margin-top:20px;padding-top:15px;border-top:1px solid var(--border)}
-.ai-letter-preview{max-height:470px;overflow-y:auto;background:#fff;border:1px solid var(--border);padding:22px;border-radius:9px;color:#172b41;font-size:17px;line-height:1.6;margin-bottom:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.ai-letter-preview p{margin:0 0 12px}
-.ai-annex-choice{display:flex;align-items:center;gap:10px;font-weight:400}
-.ai-annex-choice input{width:22px;height:22px;margin:0}
-.ai-annex-choice img{width:52px;height:52px;object-fit:contain}
-.matrix td{border:1px solid #88939e;padding:5pt}
-.matrix tr:first-child td{background:#eef2f5}
-@media(max-width:560px){.ai-message{max-width:100%;padding:12px}.ai-conversation{padding:10px}.ai-composer-actions>.actions{width:100%}.ai-composer-actions>.actions button{flex:1}.ai-letter-preview{padding:14px}}
+.assistant-heading p{margin:0 0 14px;max-width:75ch;color:var(--muted)}
+.writing-steps{padding-left:24px;max-width:80ch}.writing-steps li{padding:5px 0}
+a.btn{display:inline-block;text-decoration:none}
+#chatgpt-status{font-size:16px;color:var(--blue);min-height:24px}
+#chatgpt-prompt{font-size:16px;line-height:1.5;min-height:200px}
+.group{align-self:start}.group>summary{display:flex;align-items:center;gap:10px;font-size:19px;list-style:none;min-height:44px}
+.group>summary::-webkit-details-marker{display:none}.group>summary::after{content:'+';margin-left:auto;font-size:25px}.group[open]>summary::after{content:'−'}
+.group-content{padding-top:8px}.group-hint{font-size:14px;color:var(--muted);font-weight:400;display:block}
+.letter-menu details{padding:8px 0}.letter-menu summary{font-size:16px;padding:8px;min-height:44px}
+.matrix td{border:1px solid #88939e;padding:5pt}.matrix tr:first-child td{background:#eef2f5}
 @media print{.assistant-panel{display:none!important}}
 
 </style>
@@ -178,7 +157,7 @@ body::before{background-size:auto 100vh;opacity:.13}
 <section id="home" aria-labelledby="cover-title">
 <div class="hero">
 <img data-brand-logo class="hero-logo" alt="Servicios Eléctricos DZ">
-<div><h1 id="cover-title" tabindex="-1">Elaborador de cartas DZ</h1><p>Prepara cartas vecinales y documentos técnicos de Servicios Eléctricos DZ.</p></div>
+<div><h1 id="cover-title" tabindex="-1">Elaborador de cartas DZ</h1><p>Prepara cartas vecinales, documentos de Servicios Eléctricos DZ y otras cartas personales o institucionales.</p></div>
 <div class="welcome-host">
 <div class="welcome-bubble">Bienvenido al elaborador de cartas DZ</div>
 <svg class="welcome-girl" viewBox="0 0 260 340" role="img" aria-labelledby="girl-title">
@@ -227,33 +206,19 @@ body::before{background-size:auto 100vh;opacity:.13}
 <section id="editor" hidden>
 <div class="editor-head"><h1 id="editor-title" tabindex="-1"></h1><label>Tipo de documento<select id="kind"></select></label></div>
 <section class="panel assistant-panel" id="assistant-panel" aria-labelledby="assistant-title">
-<div class="assistant-heading"><div><h2 id="assistant-title">Conversa y prepara tu carta</h2><p>Cuéntame lo que necesitas. Puedes adjuntar fotos de tus apuntes, revisar una propuesta y pedir cambios.</p></div><button type="button" class="btn secondary" id="go-manual">Pegar texto o editar manualmente</button></div>
-<details id="ai-access-settings"><summary>Acceso familiar al asistente</summary>
-<label>Código de acceso<input type="password" id="ai-access" autocomplete="off" placeholder="Código compartido por la administradora"></label>
-<p class="hint">La conversación se envía al servicio de IA al pulsar Conversar o Crear versión. Se mantiene en esta pestaña mientras preparas la carta.</p>
-</details>
-<div class="ai-conversation" id="ai-conversation" role="log" aria-label="Conversación con el asistente"></div>
-<form id="ai-form">
-<label for="ai-message">¿Qué debe decir la carta o qué quieres cambiar?</label>
-<textarea id="ai-message" rows="3" maxlength="12000" placeholder="Por ejemplo, necesito informar a un cliente sobre el mantenimiento de su tablero. Te cuento lo que pasó…"></textarea>
-<div class="ai-attachments" id="ai-attachments"></div>
-<div class="ai-composer-actions"><label class="btn secondary attach-label" for="ai-files">Adjuntar fotos o apuntes<input type="file" id="ai-files" accept="image/jpeg,image/png,image/webp" multiple></label><div class="actions"><button type="submit" class="btn" id="ai-send">Conversar</button><button type="button" class="btn download" id="ai-draft">Crear versión de la carta</button></div></div>
-</form>
-<div class="ai-actions"><button type="button" class="btn secondary" id="ai-retry" hidden>Reintentar el mensaje</button><button type="button" class="btn secondary" id="ai-cancel" hidden>Cancelar espera</button><button type="button" class="btn secondary" id="ai-new">Nueva conversación</button></div>
-<p id="ai-status" role="status"></p>
-<section id="ai-version-area" hidden aria-labelledby="ai-version-title">
-<div class="assistant-heading"><h3 id="ai-version-title">Versiones de tu carta</h3><label>Ver versión<select id="ai-version"></select></label></div>
-<article id="ai-letter-preview" class="ai-letter-preview"></article>
-<div class="actions"><button type="button" class="btn" id="ai-apply">Usar esta versión en el editor</button><button type="button" class="btn secondary" id="ai-copy">Copiar texto</button></div>
-<div id="ai-annex-options"></div>
-</section>
+<div class="assistant-heading"><div><h2 id="assistant-title">Prepara el texto con tu ChatGPT</h2><p>Conversa en tu cuenta de ChatGPT y regresa aquí para preparar el Word con el formato de tu carta. Sin códigos de acceso.</p></div></div>
+<ol class="writing-steps"><li><strong>Copia las instrucciones.</strong> Ya están adaptadas al tipo de carta seleccionado.</li><li><strong>Abre ChatGPT y pégalas.</strong> Cuéntale lo que necesitas y adjunta allí las fotos de tus apuntes. Pide los cambios que quieras.</li><li><strong>Regresa con el texto final.</strong> Cópialo desde ChatGPT y pégalo abajo. Las fotos del documento se agregan aquí, en «Anexo fotográfico».</li></ol>
+<div class="actions"><button type="button" class="btn download" id="copy-prompt">Copiar instrucciones</button><a class="btn" id="open-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Abrir ChatGPT</a><button type="button" class="btn secondary" id="go-manual">Pegar texto y revisar carta</button></div>
+<p id="chatgpt-status" role="status"></p>
+<details><summary>Ver o copiar las instrucciones manualmente</summary><label class="details-body" for="chatgpt-prompt">Instrucciones para ChatGPT</label><textarea id="chatgpt-prompt" readonly rows="9"></textarea></details>
+<details><summary>Volver siempre a mi conversación o proyecto</summary><div class="details-body"><p>Abre una conversación en tu cuenta de ChatGPT, copia su dirección y guárdala aquí. También puedes guardar el enlace de un proyecto al que tengas acceso. Al usar ese enlace, debes entrar con la cuenta que tiene acceso.</p><label for="chatgpt-link">Enlace de tu conversación o proyecto<input type="url" id="chatgpt-link" placeholder="https://chatgpt.com/c/…" autocomplete="off"></label><div class="actions"><button type="button" class="btn secondary" id="save-chatgpt-link">Guardar enlace en este dispositivo</button><button type="button" class="btn secondary" id="reset-chatgpt-link">Usar ChatGPT sin enlace guardado</button></div><p class="hint">Se guarda solo en este navegador, no se publica ni se comparte. Un enlace de «Compartir conversación» es una copia de lectura y no sirve para continuar el chat original. Sin enlace guardado se abre el inicio de ChatGPT; pega las instrucciones para comenzar.</p><p>Si usas un proyecto, pega estas instrucciones en sus ajustes para conservarlas. En una conversación, pégalas al comenzar. Este recurso no crea ni lee tus chats; la apertura en la app o el navegador depende de tu teléfono.</p></div></details>
 </section>
 
 <div class="workspace">
 <section class="panel edit" aria-labelledby="edit-title">
 <h2 id="edit-title">Preparar el documento</h2>
 <label>Texto de la carta
-<small>Pega la carta completa de ChatGPT. La fecha y la firma se toman de los campos de esta página. Los asteriscos de formato se convierten en negrita o cursiva.</small>
+<small>Pega el texto final de ChatGPT o redacta tu carta aquí. La fecha y la firma se toman de los campos de esta página. Los asteriscos de formato se convierten en negrita o cursiva.</small>
 <textarea id="source" placeholder="Pega aquí tu carta o informe."></textarea></label>
 <div class="actions"><button type="button" id="format" class="btn">Revisar vista previa</button><button type="button" id="demo" class="btn secondary">Cargar ejemplo</button><button type="button" id="clear" class="btn secondary">Limpiar</button></div>
 <details open>
@@ -270,7 +235,7 @@ body::before{background-size:auto 100vh;opacity:.13}
 <details id="signature-fields">
 <summary>Firmantes</summary>
 <div class="details-body">
-<label>¿Quiénes firmarán?<select id="sign-mode"><option value="david">Solo David Zapata Angulo</option><option value="both">David y otras personas</option><option value="others">Solo otras personas</option></select></label>
+<p class="hint" id="generic-sign-hint" hidden>Firma opcional. Escribe el nombre y cargo de quien firma; si queda vacío, no se agrega firma.</p><label id="sign-mode-field">¿Quiénes firmarán?<select id="sign-mode"><option value="david">Solo David Zapata Angulo</option><option value="both">David y otras personas</option><option value="others">Solo otras personas</option></select></label>
 <label id="role-field">Cargo de David Zapata Angulo<input id="role"></label>
 <div id="extra-signers" hidden>
 <div id="signers"></div><button type="button" class="btn secondary" id="add-signer">Agregar firmante</button>
@@ -313,11 +278,13 @@ const options = {
   junta: {label:'Junta Vecinal · San Silvestre UV 144A', role:'Presidente de la Junta Vecinal Barrio San Silvestre · UV 144A'},
   diagnostico: {label:'Diagnóstico eléctrico', title:'INFORME DE DIAGNÓSTICO ELÉCTRICO'},
   cotizacion: {label:'Cotización de trabajo eléctrico', title:'COTIZACIÓN DE TRABAJO ELÉCTRICO'},
-  entrega: {label:'Informe de entrega', title:'INFORME DE ENTREGA DE TRABAJO ELÉCTRICO'}
+  entrega: {label:'Informe de entrega', title:'INFORME DE ENTREGA DE TRABAJO ELÉCTRICO'},
+  otras: {label:'Carta sin membrete', generic:true}
 };
 const groups = [
   {label:'Cartas vecinales', keys:['fejuve','aso','junta'], icon:'M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6'},
-  {label:'Documentos técnicos', keys:['diagnostico','cotizacion','entrega'], icon:'M13 2 4 14h7l-1 8 10-12h-7l1-8'}
+  {label:'Servicios Eléctricos DZ', keys:['diagnostico','cotizacion','entrega'], icon:'M13 2 4 14h7l-1 8 10-12h-7l1-8'},
+  {label:'Otras cartas', keys:['otras'], icon:'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7'}
 ];
 function closeLetterMenu(restoreFocus=false) {
   $('letter-menu').hidden = true;
@@ -345,46 +312,32 @@ let renderFrame;
 const fieldIds = ['source','date','title','recipient','subject','role','sign-mode','per-page'];
 const today = () => new Intl.DateTimeFormat('en-CA', {timeZone:'America/La_Paz', year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const isVecinal = () => Boolean(options[kind].role);
+const isGeneric = () => kind === 'otras';
 
 document.querySelectorAll('[data-brand-logo]').forEach(img => { img.src = assets.logo.src; });
 for (const group of groups) {
-  const panel = el('section','group' + (group.keys.includes('aso') ? ' vec' : ''));
-  const heading = el('h3');
+  const panel = el('details','group' + (group.keys.includes('aso') ? ' vec' : ''));
+  const heading = el('summary');
   const icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
-  icon.setAttribute('viewBox','0 0 24 24');
-  icon.setAttribute('aria-hidden','true');
+  icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');
   const path = document.createElementNS(icon.namespaceURI,'path');
   for (const [key,value] of Object.entries({d:group.icon,fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linejoin':'round','stroke-linecap':'round'})) path.setAttribute(key,value);
-  icon.append(path);
-  heading.append(icon,group.label);
-  panel.append(heading);
-  const optgroup = el('optgroup');
-  optgroup.label = group.label;
+  icon.append(path);heading.append(icon,group.label);panel.append(heading);
+  const content=el('div','group-content');
+  content.append(el('p','group-hint',group.keys.includes('otras')?'Hoja blanca, sin logos, con márgenes de 2,54 cm.':'Selecciona el documento que deseas preparar.'));
+  const menuGroup=el('details');menuGroup.append(el('summary','',group.label));
+  const optgroup=el('optgroup');optgroup.label=group.label;
   for (const key of group.keys) {
-    const button = el('button','choice',options[key].label);
-    const arrow = el('span','','›');
-    arrow.setAttribute('aria-hidden','true');
-    button.append(arrow);
-    button.type = 'button';
-    button.onclick = () => navigate(key);
-    panel.append(button);
+    for (const parent of [content,menuGroup]) {
+      const button=el('button','choice',options[key].label);button.type='button';button.dataset.template=key;button.onclick=()=>navigate(key);parent.append(button);
+    }
     optgroup.append(new Option(options[key].label,key));
   }
-  const menuHeading = el('h2','',group.label);
-  $('letter-menu').append(menuHeading);
-  for (const key of group.keys) {
-    const button = el('button','',options[key].label);
-    button.type = 'button';
-    button.dataset.template = key;
-    button.onclick = () => navigate(key);
-    $('letter-menu').append(button);
-  }
-  $('choices').append(panel);
-  $('kind').append(optgroup);
+  panel.append(content);$('letter-menu').append(menuGroup);$('choices').append(panel);$('kind').append(optgroup);
 }
 
 function blankDraft(key) {
-  return {source:'',date:today(),title:'',recipient:'',subject:'',role:options[key].role || '', 'sign-mode':'david','per-page':'4',signers:[],photos:[]};
+  return {source:'',date:today(),title:'',recipient:'',subject:'',role:options[key].role || '', 'sign-mode':key==='otras'?'others':'david','per-page':'4',signers:key==='otras'?[{name:'',role:'',cell:'',ci:''}]:[],photos:[]};
 }
 
 function saveFields() {
@@ -399,7 +352,6 @@ function navigate(key) {
 }
 
 function open(key) {
-  if (aiBusy) aiController?.abort();
   closeLetterMenu();
   saveFields();
   kind = Object.hasOwn(options,key) ? key : '';
@@ -420,12 +372,14 @@ function open(key) {
     $('kind').value = kind;
     for (const id of fieldIds) $(id).value = draft[id];
     $('title-field').hidden = isVecinal();
-    $('signature-fields').hidden = !isVecinal();
+    $('signature-fields').hidden = !isVecinal() && !isGeneric();
+    $('sign-mode-field').hidden = isGeneric();
+    $('generic-sign-hint').hidden = !isGeneric();
     $('feedback').textContent = '';
     updateSignerFields();
     listPhotos();
     render();
-    renderAssistant();
+    refreshChatGPT();
     $('editor-title').focus({preventScroll:true});
   }
   window.scrollTo(0,0);
@@ -630,6 +584,7 @@ function dateText(value) {
 }
 
 function layout() {
+  if (isGeneric()) return {font:'Arial',size:240,line:300,left:1440,right:1440,top:1440,bottom:1440};
   if (isVecinal()) return {font:'Times New Roman',size:260,line:330,left:1350,right:1350,top:3375,bottom:1410,headerTop:300,headerWidth:11280,headerHeight:2625,header:assets[kind]};
   return {font:'Arial',size:260,line:320,left:1417,right:1417,top:2835,bottom:1701};
 }
@@ -695,7 +650,7 @@ function signatureBlocks(signers,vecinal) {
       const fields = [para(signer.name,{...style,bold:true,before:90}),para(signer.role,style)];
       if (signer.cell) fields.push(para('Cel.: ' + signer.cell,style));
       if (signer.ci) fields.push(para('C.I.: ' + signer.ci,style));
-      if (!vecinal) fields.push(para('Santa Cruz, Bolivia',style),para('Tel.: 76050402',style));
+      if (!vecinal && !isGeneric()) fields.push(para('Santa Cruz, Bolivia',style),para('Tel.: 76050402',style));
       return {items:[{type:'rule'},...fields]};
     })];
     parts.push({type:'signatures',rows});
@@ -706,8 +661,8 @@ function signatureBlocks(signers,vecinal) {
 function buildModel() {
   const vecinal = isVecinal();
   const signers = [];
-  if (!vecinal || draft['sign-mode'] !== 'others') signers.push({name:david,role:vecinal ? draft.role.trim() : 'Técnico Eléctrico Industrial y Domiciliario'});
-  if (vecinal && draft['sign-mode'] !== 'david') {
+  if (!isGeneric() && (!vecinal || draft['sign-mode'] !== 'others')) signers.push({name:david,role:vecinal ? draft.role.trim() : 'Técnico Eléctrico Industrial y Domiciliario'});
+  if ((vecinal || isGeneric()) && draft['sign-mode'] !== 'david') {
     signers.push(...draft.signers.map(s => Object.fromEntries(Object.entries(s).map(([k,v]) => [k,v.trim()]))).filter(s => s.name));
   }
   const stats = {dates:0,signature:false};
@@ -715,7 +670,7 @@ function buildModel() {
   const extracted = separatePreamble(removeSignature(lines,signers,stats),stats);
   const blocks = [para(dateText(draft.date),{align:'right',after:vecinal?270:320})];
   const title = plain(draft.title || extracted.title || options[kind].title || '');
-  if (!vecinal) blocks.push(para(title.toLocaleUpperCase('es-BO'),{align:'center',size:280,line:345,bold:true,underline:true,after:360,keepNext:true}));
+  if (!vecinal && title) blocks.push(para(title.toLocaleUpperCase('es-BO'),{align:'center',size:280,line:345,bold:true,underline:true,after:360,keepNext:true}));
   const to = draft.recipient.trim() || extracted.recipient;
   const subject = (draft.subject.trim() || extracted.subject).replace(subjectPattern,'');
   if (to) blocks.push(para(to,{bold:vecinal,after:220,keepNext:true}));
@@ -989,9 +944,9 @@ function render() {
   const notices = [model.pages.length + (model.pages.length===1?' página':' páginas') + ' en la vista previa · Papel carta. Word ajusta las páginas automáticamente.'];
   if (dates) notices.push('Fecha pegada reemplazada por la del formulario.');
   if (signature) notices.push('Firma pegada reemplazada por la del formulario.');
-  if (!model.hasSigners) notices.push('Agrega al menos un firmante.');
+  if (!model.hasSigners && !isGeneric()) notices.push('Agrega al menos un firmante.');
   $('status').textContent = notices.join(' ');
-  $('word').disabled = $('print').disabled = !model.bodyLength || !model.hasSigners || loadingPhotos > 0;
+  $('word').disabled = $('print').disabled = !model.bodyLength || (!model.hasSigners && !isGeneric()) || loadingPhotos > 0;
 }
 $('editor').addEventListener('input', event => {
   if (event.target.closest('.assistant-panel') || event.target.matches('input[type="file"],#kind')) return;
@@ -1016,7 +971,7 @@ $('clear').onclick = () => {
 $('demo').onclick = () => {
   if ($('source').value.trim() && !confirm('¿Reemplazar el texto actual con el ejemplo?')) return;
   const end = '\n\nAtentamente,\n**David Zapata Roca**';
-  $('source').value = isVecinal()
+  $('source').value = isGeneric() ? 'Señores:\nAdministración\nPresente.-\n\nAsunto: Solicitud de reunión\n\nDe mi consideración:\n\nSolicito una reunión para coordinar las actividades previstas y acordar los próximos pasos.\n\nAgradezco su atención y quedo a la espera de su respuesta.' : isVecinal()
     ? 'Santa Cruz de la Sierra, 3 de marzo de 2024\n\nSeñora:\nDirectora de Atención Ciudadana\nPresente.-\n\n**REF.: SOLICITUD DE REUNIÓN**\n\nDe nuestra mayor consideración:\n\nSolicitamos una reunión para revisar las **necesidades de los vecinos** y acordar una fecha de atención.\n\nAgradecemos su colaboración.' + end
     : (options[kind].title + '\n\nFecha: 03/03/2024\nCliente: Condominio Los Parques\nReferencia: Revisión de tablero\n\n**Trabajos realizados:**\nSe revisaron las conexiones del tablero y se verificó el estado de los componentes.' +
       (kind==='cotizacion'?'\n\nInspección: Bs 150\nPruebas de funcionamiento: Bs 250\n**Total: Bs 400**':'\n\n**Observaciones:**\nSe registraron las observaciones de la visita para el seguimiento.') + end);
@@ -1225,234 +1180,49 @@ $('word').onclick = () => {
 };
 
 
-const assistantUrl = location.hostname.endsWith('vercel.app') ? '/api/assistant' : 'https://cartas-dz-ivonzr.vercel.app/api/assistant';
-let aiController = null;
-let aiBusy = false;
-let aiUploads = 0;
-function assistantState() {
-  if (!draft.assistant) draft.assistant={messages:[],versions:[],pending:[],images:[],selected:0,failed:null,status:'',input:''};
-  return draft.assistant;
-}
-function rememberAccess() {
-  try { sessionStorage.setItem('dz-assistant-access',$('ai-access').value.trim()); } catch {}
-}
-try { $('ai-access').value=sessionStorage.getItem('dz-assistant-access')||''; } catch {}
-$('ai-access').addEventListener('change',rememberAccess);
-function richParagraph(parent,value) {
-  const p=el('p');
-  for (const run of inline(value)) {
-    const span=el(run.bold?'strong':run.italic?'em':'span','',run.text);
-    p.append(span);
-  }
-  parent.append(p);
-}
-function assistantMessage(message) {
-  const box=el('div','ai-message '+message.role);
-  box.append(el('strong','',message.role==='user'?'Tú':'Asistente DZ'));
-  const values=message.content.filter(part=>part.type==='text');
-  values.forEach(part=>part.text.split('\n').filter(Boolean).forEach(line=>richParagraph(box,line)));
-  const images=message.content.filter(part=>part.type==='image_url');
-  if (images.length) {
-    const photos=el('div','ai-message-photos');
-    images.forEach(part=>{
-      const img=new Image();
-      img.src=part.image_url.url;
-      img.alt='Imagen adjuntada a la conversación';
-      photos.append(img);
-    });
-    box.append(photos);
-  }
-  return box;
-}
-function renderAssistant() {
-  if (!draft) return;
-  const state=assistantState();
-  $('ai-conversation').replaceChildren();
-  if (!state.messages.length) richParagraph($('ai-conversation'),'Hola. Elige el tipo de documento y cuéntame a quién va dirigido y qué necesitas comunicar. También puedes adjuntar una foto de tus apuntes.');
-  state.messages.forEach(message=>$('ai-conversation').append(assistantMessage(message)));
-  $('ai-message').value=state.input;
-  $('ai-status').textContent=state.status;
-  $('ai-attachments').replaceChildren();
-  state.pending.forEach((photo,index)=>{
-    const item=el('div','ai-file');
-    const image=new Image();
-    image.src=photo.src; image.alt=photo.name;
-    const button=el('button','btn secondary','Quitar');
-    button.type='button';
-    button.onclick=()=>{state.pending.splice(index,1);renderAssistant();};
-    item.append(image,el('span','',photo.name),button);
-    $('ai-attachments').append(item);
-  });
-  $('ai-version-area').hidden=!state.versions.length;
-  $('ai-version').replaceChildren();
-  state.versions.forEach((version,index)=>$('ai-version').append(new Option('Versión '+(index+1),String(index))));
-  $('ai-version').value=String(state.selected);
-  renderAssistantVersion();
-  updateAssistantButtons();
-}
-function updateAssistantButtons() {
-  for (const id of ['ai-send','ai-draft','ai-files','ai-new','ai-message','ai-version']) $(id).disabled=aiBusy||aiUploads>0;
-  $('ai-retry').hidden=!draft || !assistantState().failed || aiBusy;
-  $('ai-retry').disabled=aiBusy||aiUploads>0;
-  $('ai-cancel').hidden=!aiBusy;
-  // The document type stays fixed during an in-flight AI request.
-  $('kind').disabled=aiBusy;
-  document.querySelectorAll('[data-template],#choices .choice,#back,#brand').forEach(button=>button.disabled=aiBusy);
-}
-function selectedAssistantVersion() {
-  const state=assistantState();
-  return state.versions[state.selected];
-}
-function renderAssistantVersion() {
-  const state=assistantState(),version=selectedAssistantVersion();
-  $('ai-letter-preview').replaceChildren();
-  $('ai-annex-options').replaceChildren();
-  if (!version) return;
-  if (version.title) $('ai-letter-preview').append(el('h3','',version.title));
-  if (version.recipient) richParagraph($('ai-letter-preview'),version.recipient);
-  if (version.subject) richParagraph($('ai-letter-preview'),'Referencia: '+version.subject);
-  version.body.split('\n').filter(Boolean).forEach(line=>richParagraph($('ai-letter-preview'),line));
-  if (state.images.length) {
-    const heading=el('p','','Selecciona las fotos que deseas añadir como anexo al usar esta versión.');
-    $('ai-annex-options').append(heading);
-    state.images.forEach((photo,index)=>{
-      const label=el('label','ai-annex-choice');
-      const checkbox=el('input');
-      checkbox.type='checkbox'; checkbox.dataset.image=String(index); checkbox.checked=Boolean(photo.include);
-      checkbox.onchange=()=>{photo.include=checkbox.checked;};
-      const img=new Image(); img.src=photo.src; img.alt='';
-      label.append(checkbox,img,el('span','',photo.name));
-      $('ai-annex-options').append(label);
-    });
-  }
-}
-$('ai-version').onchange=()=>{assistantState().selected=Number($('ai-version').value);renderAssistantVersion();};
-$('ai-message').oninput=()=>{assistantState().input=$('ai-message').value;};
-$('ai-files').onchange=async event=>{
-  const files=[...event.target.files];
-  event.target.value='';
-  const state=assistantState();
-  if (state.images.length+state.pending.length+files.length>8) {
-    state.status='Puedes usar hasta ocho imágenes por conversación.';
-    renderAssistant(); return;
-  }
-  aiUploads++;
-  state.status='Preparando imágenes…';
-  updateAssistantButtons(); $('ai-status').textContent=state.status;
-  const results=await Promise.allSettled(files.map(readPhoto));
-  for (const result of results) {
-    if (result.status==='fulfilled' && result.value.src.length<=650000) state.pending.push(result.value);
-  }
-  state.status=results.some(result=>result.status==='rejected')?'Alguna imagen no se pudo abrir. Prueba con un archivo JPG o PNG.':
-    state.pending.length?'Imágenes listas. Escribe tu mensaje y pulsa Conversar o Crear versión.':'No se pudo adjuntar la imagen. Prueba con una más pequeña.';
-  aiUploads--;
-  if (draft && assistantState()===state) renderAssistant();
-};
-function requestMessages(state,input,mode) {
-  const text=input || (mode==='draft'?'Redacta una versión clara y concisa con los datos que ya te di.':'Revisa las imágenes adjuntas y ayúdame a preparar la carta.');
-  const content=[{type:'text',text},...state.pending.map(photo=>({type:'image_url',image_url:{url:photo.src}}))];
-  return {role:'user',content};
-}
-async function sendAssistant(mode,retry=false) {
-  if (!draft || aiBusy || aiUploads) return;
-  const state=assistantState();
-  const code=$('ai-access').value.trim();
-  if (!code) {
-    $('ai-access-settings').open=true;
-    $('ai-access').focus();
-    state.status='Introduce el código de acceso familiar para conversar con la IA.';
-    $('ai-status').textContent=state.status;
-    return;
-  }
-  rememberAccess();
-  const input=$('ai-message').value.trim();
-  if (!retry && !input && !state.pending.length && !(mode==='draft' && state.messages.length)) {
-    $('ai-message').focus(); return;
-  }
-  const pending=retry?state.failed:{mode,message:requestMessages(state,input,mode),photos:[...state.pending]};
-  if (!pending) return;
-  const messages=[...state.messages,pending.message];
-  if (messages.length>24) {
-    state.status='Esta conversación llegó a su límite. Usa tu última versión y comienza una nueva conversación.';
-    renderAssistant(); return;
-  }
-  if (JSON.stringify(messages).length>3200000) {
-    state.status='Hay demasiadas imágenes en esta conversación. Inicia otra o adjunta menos imágenes.';
-    renderAssistant(); return;
-  }
-  state.failed=pending;
-  state.status=pending.mode==='chat'?'El asistente está leyendo tu mensaje…':'Preparando una nueva versión de la carta…';
-  aiBusy=true; aiController=new AbortController();
-  const timer=setTimeout(()=>aiController?.abort(),60000);
-  renderAssistant();
+const chatGPTStorageKey='dz-chatgpt-link';
+function safeChatGPTLink(value) {
   try {
-    const response=await fetch(assistantUrl,{
-      method:'POST',headers:{'Content-Type':'application/json','X-DZ-Access':code},
-      body:JSON.stringify({kind,mode:pending.mode,messages}),signal:aiController.signal
-    });
-    const output=await response.json().catch(()=>{throw new Error('No se pudo conectar con el asistente. Tu mensaje sigue disponible.');});
-    if (!response.ok) {
-      if (response.status===401) $('ai-access-settings').open=true;
-      throw new Error(output.error||'No se pudo completar la solicitud.');
-    }
-    if (typeof output.reply!=='string') throw new Error('El asistente devolvió una respuesta incompleta.');
-    if (output.letter && !['title','recipient','subject','body'].every(key=>typeof output.letter[key]==='string')) throw new Error('La carta está incompleta. Inténtalo de nuevo.');
-    state.messages.push(pending.message);
-    state.images.push(...pending.photos.map(photo=>({...photo,include:false})));
-    let reply=output.reply;
-    if (output.letter) {
-      state.versions.push({...output.letter});
-      state.selected=state.versions.length-1;
-      reply+='\n\nVersión '+state.versions.length+'\n'+[output.letter.title,output.letter.recipient,output.letter.subject,output.letter.body].filter(Boolean).join('\n\n');
-    }
-    state.messages.push({role:'assistant',content:[{type:'text',text:reply}]});
-    state.pending=[];
-    state.input='';
-    state.failed=null;
-    state.status=output.letter?'Versión '+state.versions.length+' lista. Puedes pedir ajustes o usarla en el editor.':'Puedes seguir conversando o crear una versión de la carta.';
-  } catch(error) {
-    state.status=error.name==='AbortError'?'Solicitud detenida. Tu mensaje sigue disponible para reenviarlo.':error.message;
-  } finally {
-    clearTimeout(timer);
-    aiBusy=false; aiController=null;
-    renderAssistant();
-    $('ai-conversation').scrollTop=$('ai-conversation').scrollHeight;
-  }
+    const url=new URL(value);
+    if(url.protocol!=='https:' || url.hostname!=='chatgpt.com' || url.port || url.username || url.password) return null;
+    if(!/^\/(?:c\/[^/]+|g\/[^/]+(?:\/project)?|gg\/[^/]+)\/?$/.test(url.pathname)) return null;
+    url.search='';url.hash='';return url.href;
+  } catch {return null;}
 }
-$('ai-form').onsubmit=event=>{event.preventDefault();sendAssistant('chat');};
-$('ai-draft').onclick=()=>sendAssistant('draft');
-$('ai-retry').onclick=()=>sendAssistant(assistantState().failed?.mode||'chat',true);
-$('ai-cancel').onclick=()=>aiController?.abort();
-$('ai-new').onclick=()=>{
-  if (!confirm('¿Iniciar otra conversación? Las versiones y mensajes de este tipo de carta se borrarán de esta pestaña.')) return;
-  draft.assistant=null;renderAssistant();
-};
-function versionText(version) {
-  return [version.title,version.recipient,version.subject?'REF.: '+version.subject:'',version.body].filter(Boolean).join('\n\n');
+function savedChatGPTLink() {
+  try {return safeChatGPTLink(localStorage.getItem(chatGPTStorageKey)||'');} catch {return null;}
 }
-$('ai-copy').onclick=async()=>{
-  const version=selectedAssistantVersion();
-  if (!version) return;
-  try {await navigator.clipboard.writeText(versionText(version));$('ai-status').textContent='Texto copiado.';}
-  catch {$('ai-status').textContent='El navegador bloqueó la copia. Puedes seleccionar y copiar el texto de la versión.';}
+function chatGPTInstructions() {
+  return `Actúa como asistente de redacción del elaborador de cartas DZ. Conversa conmigo en español claro y directo para preparar: ${options[kind].label}.
+Escucha mis explicaciones y lee las fotos de apuntes que adjunte. Si algo no se distingue, pide confirmación. No inventes nombres, cantidades, fechas, hechos, trabajos realizados ni resultados técnicos. Distingue hechos confirmados de hipótesis.
+Antes de redactar, pregunta solo lo indispensable, en un máximo de tres preguntas breves. Mantén tus mensajes de conversación breves. No generes PDF, Word, logos, imágenes de cartas ni diseños: usaré el elaborador DZ para dar formato y descargar Word.
+Cuando diga «crear versión» o «corregir», prepara una carta clara, directa y concisa. Conserva cifras, condiciones, solicitudes y acuerdos esenciales. Resume información comparable en tablas Markdown de dos a cuatro columnas cuando ayude a entenderla. Usa **negrita** solo para lo esencial. No conviertas todos los subtítulos en mayúsculas ni los subrayes.
+La aplicación agrega la fecha y la firma configuradas en su formulario: no incluyas fecha, lugar y fecha, Atentamente, nombre del firmante, línea de firma, teléfono ni membrete en el texto final. El destinatario empieza con «Destinatario:» y el asunto con «Asunto:»; omite los datos que no te haya dado. ${isGeneric()?'Es una carta general en hoja blanca, sin marcas ni datos de Servicios Eléctricos DZ. La firma es opcional y se completa en el formulario.':isVecinal()?'Es una carta vecinal. No añadas título antes del destinatario.':'Si corresponde, comienza con el título del informe o cotización, sin decoraciones.'}
+Al finalizar escribe fuera del bloque «Copia y pega lo siguiente en el elaborador de cartas DZ». Entrega el texto completo en UN SOLO bloque de código de texto plano, sin explicaciones dentro del bloque ni cercas de código anidadas. El bloque debe contener destinatario, asunto y cuerpo. Así podré pulsar Copiar. Las tablas y marcas ** de negrita deben quedar dentro del bloque para que el elaborador las convierta al formato final.
+Numera cada propuesta fuera del bloque (Versión 1, Versión 2…) e incorpora las correcciones que solicite. Si adjunto fotos, describe lo necesario para redactar pero recuérdame fuera del bloque que debo subirlas manualmente en «Anexo fotográfico» del elaborador; no se transfieren automáticamente.
+Primero pregúntame a quién va dirigida la carta y qué necesito comunicar. No redactes un ejemplo ficticio.`;
+}
+function refreshChatGPT() {
+  $('chatgpt-prompt').value=chatGPTInstructions();
+  const saved=savedChatGPTLink();
+  $('open-chatgpt').href=saved||'https://chatgpt.com/';
+  $('open-chatgpt').textContent=saved?'Abrir mi conversación o proyecto':'Abrir ChatGPT';
+  $('chatgpt-link').value=saved||'';
+  $('chatgpt-status').textContent='';
+}
+$('copy-prompt').onclick=async()=>{
+  try {await navigator.clipboard.writeText(chatGPTInstructions());$('chatgpt-status').textContent='Instrucciones copiadas. Abre ChatGPT y pégalas en tu conversación.';}
+  catch {const text=$('chatgpt-prompt');text.closest('details').open=true;text.focus();text.select();$('chatgpt-status').textContent='Seleccionamos las instrucciones. Usa Copiar en tu teléfono o Ctrl+C.';}
 };
-$('ai-apply').onclick=()=>{
-  const version=selectedAssistantVersion();
-  if (!version) return;
-  const filled=['source','recipient','subject','title'].some(id=>$(id).value.trim());
-  if (filled && !confirm('¿Reemplazar el texto del editor con esta versión? Tus versiones seguirán disponibles arriba.')) return;
-  $('source').value=version.body;
-  $('recipient').value=version.recipient;
-  $('subject').value=version.subject;
-  $('title').value=version.title;
-  const state=assistantState();
-  for (const photo of state.images.filter(image=>image.include)) {
-    if (!draft.photos.some(existing=>existing.src===photo.src)) draft.photos.push({src:photo.src,width:photo.width,height:photo.height,name:photo.name});
-  }
-  // The existing photo editor uses src, not the AI message's image_url representation.
-  listPhotos();render();
-  $('preview-panel').scrollIntoView({block:'start',behavior:'smooth'});
-  $('ai-status').textContent='La versión está en el editor. Revisa la carta y guarda el Word.';
+$('save-chatgpt-link').onclick=()=>{
+  const safe=safeChatGPTLink($('chatgpt-link').value.trim());
+  if(!safe){$('chatgpt-status').textContent='Usa la dirección de tu conversación o proyecto en https://chatgpt.com/. No uses un enlace /share/ de lectura.';return;}
+  try {localStorage.setItem(chatGPTStorageKey,safe);refreshChatGPT();$('chatgpt-status').textContent='Enlace guardado en este navegador. El botón abrirá esa conversación o proyecto.';}
+  catch {$('chatgpt-status').textContent='El navegador no permite guardar el enlace. Puedes abrir ChatGPT y elegir tu conversación desde su historial.';}
+};
+$('reset-chatgpt-link').onclick=()=>{
+  try {localStorage.removeItem(chatGPTStorageKey);refreshChatGPT();$('chatgpt-status').textContent='Ahora se abrirá el inicio de ChatGPT.';}
+  catch {$('chatgpt-status').textContent='No se pudo borrar el enlace guardado en este navegador.';}
 };
 $('go-manual').onclick=()=>{$('source').focus({preventScroll:true});$('edit-title').scrollIntoView({block:'start',behavior:'smooth'});};
 
