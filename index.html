@@ -127,6 +127,40 @@ body::before{background-size:auto 100vh;opacity:.13}
 @keyframes girl-blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
 @media(max-width:560px){.welcome-girl{width:155px}.hero .welcome-bubble{font-size:17px;padding:14px 19px}}
 @media(prefers-reduced-motion:reduce){.girl-body,.girl-wave,.girl-eyes{animation:none}}
+.assistant-panel{margin-bottom:20px}
+.assistant-heading{display:flex;justify-content:space-between;gap:18px;align-items:start;flex-wrap:wrap}
+.assistant-heading p{margin:0 0 15px;max-width:64ch;color:var(--muted)}
+.assistant-heading h3{margin:10px 0}
+.assistant-heading label{min-width:180px}
+#ai-access-settings{margin:0 0 14px}
+#ai-access-settings input{max-width:380px}
+.ai-conversation{max-height:390px;min-height:100px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:18px;background:#f1f5f9;border-radius:12px;margin-bottom:18px;overscroll-behavior:contain}
+.ai-message{align-self:flex-start;max-width:90%;padding:14px 17px;background:white;border:1px solid #d6e1ea;border-radius:14px;overflow-wrap:anywhere}
+.ai-message.user{align-self:flex-end;background:#e4eff8}
+.ai-message>strong{display:block;font-size:14px;margin-bottom:6px}
+.ai-message p{white-space:pre-wrap;margin:0 0 7px;font-size:17px;line-height:1.6}
+.ai-message p:last-child{margin:0}
+.ai-message-photos,.ai-attachments{display:flex;flex-wrap:wrap;gap:10px}
+.ai-message-photos img{width:90px;height:90px;object-fit:contain;border-radius:7px;background:white}
+#ai-message{min-height:105px;font-size:18px}
+.ai-composer-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.attach-label{display:block;margin:0;cursor:pointer}
+.attach-label input{max-width:250px;font-size:14px;margin-top:8px;background:white;color:var(--ink)}
+.ai-file{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--border);border-radius:8px;font-size:14px;margin-top:10px}
+.ai-file img{width:48px;height:48px;object-fit:contain}
+.ai-actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0 0}
+#ai-status{color:#214c70;line-height:1.5;font-size:15px;min-height:24px;margin:12px 0 0}
+#ai-version-area{margin-top:20px;padding-top:15px;border-top:1px solid var(--border)}
+.ai-letter-preview{max-height:470px;overflow-y:auto;background:#fff;border:1px solid var(--border);padding:22px;border-radius:9px;color:#172b41;font-size:17px;line-height:1.6;margin-bottom:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-letter-preview p{margin:0 0 12px}
+.ai-annex-choice{display:flex;align-items:center;gap:10px;font-weight:400}
+.ai-annex-choice input{width:22px;height:22px;margin:0}
+.ai-annex-choice img{width:52px;height:52px;object-fit:contain}
+.matrix td{border:1px solid #88939e;padding:5pt}
+.matrix tr:first-child td{background:#eef2f5}
+@media(max-width:560px){.ai-message{max-width:100%;padding:12px}.ai-conversation{padding:10px}.ai-composer-actions>.actions{width:100%}.ai-composer-actions>.actions button{flex:1}.ai-letter-preview{padding:14px}}
+@media print{.assistant-panel{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -192,6 +226,29 @@ body::before{background-size:auto 100vh;opacity:.13}
 </section>
 <section id="editor" hidden>
 <div class="editor-head"><h1 id="editor-title" tabindex="-1"></h1><label>Tipo de documento<select id="kind"></select></label></div>
+<section class="panel assistant-panel" id="assistant-panel" aria-labelledby="assistant-title">
+<div class="assistant-heading"><div><h2 id="assistant-title">Conversa y prepara tu carta</h2><p>Cuéntame lo que necesitas. Puedes adjuntar fotos de tus apuntes, revisar una propuesta y pedir cambios.</p></div><button type="button" class="btn secondary" id="go-manual">Pegar texto o editar manualmente</button></div>
+<details id="ai-access-settings"><summary>Acceso familiar al asistente</summary>
+<label>Código de acceso<input type="password" id="ai-access" autocomplete="off" placeholder="Código compartido por la administradora"></label>
+<p class="hint">La conversación se envía al servicio de IA al pulsar Conversar o Crear versión. Se mantiene en esta pestaña mientras preparas la carta.</p>
+</details>
+<div class="ai-conversation" id="ai-conversation" role="log" aria-label="Conversación con el asistente"></div>
+<form id="ai-form">
+<label for="ai-message">¿Qué debe decir la carta o qué quieres cambiar?</label>
+<textarea id="ai-message" rows="3" maxlength="12000" placeholder="Por ejemplo, necesito informar a un cliente sobre el mantenimiento de su tablero. Te cuento lo que pasó…"></textarea>
+<div class="ai-attachments" id="ai-attachments"></div>
+<div class="ai-composer-actions"><label class="btn secondary attach-label" for="ai-files">Adjuntar fotos o apuntes<input type="file" id="ai-files" accept="image/jpeg,image/png,image/webp" multiple></label><div class="actions"><button type="submit" class="btn" id="ai-send">Conversar</button><button type="button" class="btn download" id="ai-draft">Crear versión de la carta</button></div></div>
+</form>
+<div class="ai-actions"><button type="button" class="btn secondary" id="ai-retry" hidden>Reintentar el mensaje</button><button type="button" class="btn secondary" id="ai-cancel" hidden>Cancelar espera</button><button type="button" class="btn secondary" id="ai-new">Nueva conversación</button></div>
+<p id="ai-status" role="status"></p>
+<section id="ai-version-area" hidden aria-labelledby="ai-version-title">
+<div class="assistant-heading"><h3 id="ai-version-title">Versiones de tu carta</h3><label>Ver versión<select id="ai-version"></select></label></div>
+<article id="ai-letter-preview" class="ai-letter-preview"></article>
+<div class="actions"><button type="button" class="btn" id="ai-apply">Usar esta versión en el editor</button><button type="button" class="btn secondary" id="ai-copy">Copiar texto</button></div>
+<div id="ai-annex-options"></div>
+</section>
+</section>
+
 <div class="workspace">
 <section class="panel edit" aria-labelledby="edit-title">
 <h2 id="edit-title">Preparar el documento</h2>
@@ -342,6 +399,7 @@ function navigate(key) {
 }
 
 function open(key) {
+  if (aiBusy) aiController?.abort();
   closeLetterMenu();
   saveFields();
   kind = Object.hasOwn(options,key) ? key : '';
@@ -367,6 +425,7 @@ function open(key) {
     updateSignerFields();
     listPhotos();
     render();
+    renderAssistant();
     $('editor-title').focus({preventScroll:true});
   }
   window.scrollTo(0,0);
@@ -578,12 +637,32 @@ function para(text,style={}) {
   return {type:'p',runs:Array.isArray(text) ? text : inline(text),...style};
 }
 
+function markdownCells(line) {
+  return line.trim().replace(/^\|/,'').replace(/\|$/,'')
+    .replace(/\\\|/g,'\u0000').split('|').map(cell=>cell.trim().replace(/\u0000/g,'|'));
+}
 function textBlocks(lines,vecinal) {
   const blocks = [];
   const source = lines.filter(line => !/^(?:\s*(?:\x60{3,}|~{3,})\s*(?:markdown|text)?\s*|\s*[-–—]{3,}\s*)$/i.test(line));
   const priceStyle = {size:220,line:290};
   const priceHead = ['Concepto / trabajo eléctrico','Precio (Bs)'].map((name,i) => ({items:[para(name,{...priceStyle,bold:true,align:i?'right':'left'})]}));
-  for (const raw of source) {
+  for (let index=0;index<source.length;index++) {
+    const raw=source[index];
+    const header=markdownCells(raw);
+    const divider=source[index+1] ? markdownCells(source[index+1]) : [];
+    if (raw.includes('|') && header.length>=2 && header.length<=4 && divider.length===header.length &&
+        divider.every(cell=>/^:?-{3,}:?$/.test(cell))) {
+      const style={size:260,line:330};
+      const rows=[header.map(value=>({items:[para(value,{...style,bold:true})]}))];
+      index+=2;
+      while (index<source.length && source[index].includes('|') && markdownCells(source[index]).length===header.length) {
+        rows.push(markdownCells(source[index]).map(value=>({items:[para(value,style)]})));
+        index++;
+      }
+      index--;
+      blocks.push({type:'matrix',rows});
+      continue;
+    }
     const value = plain(raw);
     if (!value) continue;
     if (!vecinal && /^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?$/.test(raw)) continue;
@@ -848,7 +927,7 @@ function paginate(documentModel) {
           nextPage();
           continue;
         }
-      } else if (block.type === 'prices') {
+      } else if (block.type === 'prices' || block.type === 'matrix') {
         let count = 1;
         for (let n=2;n<block.rows.length;n++) {
           const node = blockNode({...block,rows:block.rows.slice(0,n)},layout,width);
@@ -915,7 +994,7 @@ function render() {
   $('word').disabled = $('print').disabled = !model.bodyLength || !model.hasSigners || loadingPhotos > 0;
 }
 $('editor').addEventListener('input', event => {
-  if (event.target.matches('input[type="file"],#kind')) return;
+  if (event.target.closest('.assistant-panel') || event.target.matches('input[type="file"],#kind')) return;
   cancelAnimationFrame(renderFrame);
   renderFrame = requestAnimationFrame(render);
 });
@@ -1002,15 +1081,17 @@ function wordTable(block,layout,addPhoto) {
   const width = bodyWidth(layout);
   const widths = colWidths(block,width);
   const prices = block.type === 'prices';
+  const matrix = block.type === 'matrix';
+  const bordered = prices || matrix;
   const photos = block.type === 'photos-grid';
   const margins = (vertical,horizontal) => '<w:tblCellMar>'+
     ['top','left','bottom','right'].map((side,i) => '<w:'+side+' w:w="'+(i%2?horizontal:vertical)+'" w:type="dxa"/>').join('')+'</w:tblCellMar>';
-  const borders = prices ? '<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(side => '<w:'+side+' w:val="single" w:sz="6" w:color="88939E"/>').join('')+'</w:tblBorders>' : '';
+  const borders = bordered ? '<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(side => '<w:'+side+' w:val="single" w:sz="6" w:color="88939E"/>').join('')+'</w:tblBorders>' : '';
   const rows = block.rows.map((row,index) => {
-    const trProps = '<w:trPr><w:cantSplit/>'+(photos?'<w:trHeight w:val="'+row[0].items[0].height+'" w:hRule="exact"/>':'')+'</w:trPr>';
+    const trProps = '<w:trPr><w:cantSplit/>'+(bordered && index===0?'<w:tblHeader/>':'')+(photos?'<w:trHeight w:val="'+row[0].items[0].height+'" w:hRule="exact"/>':'')+'</w:trPr>';
     const cells = row.map((cell,i) => {
       const properties = '<w:tcPr><w:tcW w:w="'+widths[i]+'" w:type="dxa"/>' +
-        (prices && index===0?'<w:shd w:fill="EEF2F5"/>':'')+(photos?'<w:vAlign w:val="center"/>':'')+'</w:tcPr>';
+        (bordered && index===0?'<w:shd w:fill="EEF2F5"/>':'')+(photos?'<w:vAlign w:val="center"/>':'')+'</w:tcPr>';
       const contents = cell.items.map(item => {
         if (item.type === 'p') return wordParagraph(item,layout);
         if (item.type === 'rule') return wordSignatureRule(addPhoto);
@@ -1023,7 +1104,7 @@ function wordTable(block,layout,addPhoto) {
     return '<w:tr>'+trProps+cells+'</w:tr>';
   }).join('');
   return '<w:tbl><w:tblPr><w:tblW w:w="'+width+'" w:type="dxa"/><w:jc w:val="center"/>'+borders+
-    '<w:tblLayout w:type="fixed"/>'+margins(prices?60:0,prices?100:photos?0:120)+'</w:tblPr><w:tblGrid>'+
+    '<w:tblLayout w:type="fixed"/>'+margins(bordered?60:0,bordered?100:photos?0:120)+'</w:tblPr><w:tblGrid>'+
     widths.map(w => '<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>'+rows+'</w:tbl>';
 }
 
@@ -1142,6 +1223,238 @@ $('word').onclick = () => {
     console.error(error);
   }
 };
+
+
+const assistantUrl = location.hostname.endsWith('vercel.app') ? '/api/assistant' : 'https://cartas-dz-ivonzr.vercel.app/api/assistant';
+let aiController = null;
+let aiBusy = false;
+let aiUploads = 0;
+function assistantState() {
+  if (!draft.assistant) draft.assistant={messages:[],versions:[],pending:[],images:[],selected:0,failed:null,status:'',input:''};
+  return draft.assistant;
+}
+function rememberAccess() {
+  try { sessionStorage.setItem('dz-assistant-access',$('ai-access').value.trim()); } catch {}
+}
+try { $('ai-access').value=sessionStorage.getItem('dz-assistant-access')||''; } catch {}
+$('ai-access').addEventListener('change',rememberAccess);
+function richParagraph(parent,value) {
+  const p=el('p');
+  for (const run of inline(value)) {
+    const span=el(run.bold?'strong':run.italic?'em':'span','',run.text);
+    p.append(span);
+  }
+  parent.append(p);
+}
+function assistantMessage(message) {
+  const box=el('div','ai-message '+message.role);
+  box.append(el('strong','',message.role==='user'?'Tú':'Asistente DZ'));
+  const values=message.content.filter(part=>part.type==='text');
+  values.forEach(part=>part.text.split('\n').filter(Boolean).forEach(line=>richParagraph(box,line)));
+  const images=message.content.filter(part=>part.type==='image_url');
+  if (images.length) {
+    const photos=el('div','ai-message-photos');
+    images.forEach(part=>{
+      const img=new Image();
+      img.src=part.image_url.url;
+      img.alt='Imagen adjuntada a la conversación';
+      photos.append(img);
+    });
+    box.append(photos);
+  }
+  return box;
+}
+function renderAssistant() {
+  if (!draft) return;
+  const state=assistantState();
+  $('ai-conversation').replaceChildren();
+  if (!state.messages.length) richParagraph($('ai-conversation'),'Hola. Elige el tipo de documento y cuéntame a quién va dirigido y qué necesitas comunicar. También puedes adjuntar una foto de tus apuntes.');
+  state.messages.forEach(message=>$('ai-conversation').append(assistantMessage(message)));
+  $('ai-message').value=state.input;
+  $('ai-status').textContent=state.status;
+  $('ai-attachments').replaceChildren();
+  state.pending.forEach((photo,index)=>{
+    const item=el('div','ai-file');
+    const image=new Image();
+    image.src=photo.src; image.alt=photo.name;
+    const button=el('button','btn secondary','Quitar');
+    button.type='button';
+    button.onclick=()=>{state.pending.splice(index,1);renderAssistant();};
+    item.append(image,el('span','',photo.name),button);
+    $('ai-attachments').append(item);
+  });
+  $('ai-version-area').hidden=!state.versions.length;
+  $('ai-version').replaceChildren();
+  state.versions.forEach((version,index)=>$('ai-version').append(new Option('Versión '+(index+1),String(index))));
+  $('ai-version').value=String(state.selected);
+  renderAssistantVersion();
+  updateAssistantButtons();
+}
+function updateAssistantButtons() {
+  for (const id of ['ai-send','ai-draft','ai-files','ai-new','ai-message','ai-version']) $(id).disabled=aiBusy||aiUploads>0;
+  $('ai-retry').hidden=!draft || !assistantState().failed || aiBusy;
+  $('ai-retry').disabled=aiBusy||aiUploads>0;
+  $('ai-cancel').hidden=!aiBusy;
+  // The document type stays fixed during an in-flight AI request.
+  $('kind').disabled=aiBusy;
+  document.querySelectorAll('[data-template],#choices .choice,#back,#brand').forEach(button=>button.disabled=aiBusy);
+}
+function selectedAssistantVersion() {
+  const state=assistantState();
+  return state.versions[state.selected];
+}
+function renderAssistantVersion() {
+  const state=assistantState(),version=selectedAssistantVersion();
+  $('ai-letter-preview').replaceChildren();
+  $('ai-annex-options').replaceChildren();
+  if (!version) return;
+  if (version.title) $('ai-letter-preview').append(el('h3','',version.title));
+  if (version.recipient) richParagraph($('ai-letter-preview'),version.recipient);
+  if (version.subject) richParagraph($('ai-letter-preview'),'Referencia: '+version.subject);
+  version.body.split('\n').filter(Boolean).forEach(line=>richParagraph($('ai-letter-preview'),line));
+  if (state.images.length) {
+    const heading=el('p','','Selecciona las fotos que deseas añadir como anexo al usar esta versión.');
+    $('ai-annex-options').append(heading);
+    state.images.forEach((photo,index)=>{
+      const label=el('label','ai-annex-choice');
+      const checkbox=el('input');
+      checkbox.type='checkbox'; checkbox.dataset.image=String(index); checkbox.checked=Boolean(photo.include);
+      checkbox.onchange=()=>{photo.include=checkbox.checked;};
+      const img=new Image(); img.src=photo.src; img.alt='';
+      label.append(checkbox,img,el('span','',photo.name));
+      $('ai-annex-options').append(label);
+    });
+  }
+}
+$('ai-version').onchange=()=>{assistantState().selected=Number($('ai-version').value);renderAssistantVersion();};
+$('ai-message').oninput=()=>{assistantState().input=$('ai-message').value;};
+$('ai-files').onchange=async event=>{
+  const files=[...event.target.files];
+  event.target.value='';
+  const state=assistantState();
+  if (state.images.length+state.pending.length+files.length>8) {
+    state.status='Puedes usar hasta ocho imágenes por conversación.';
+    renderAssistant(); return;
+  }
+  aiUploads++;
+  state.status='Preparando imágenes…';
+  updateAssistantButtons(); $('ai-status').textContent=state.status;
+  const results=await Promise.allSettled(files.map(readPhoto));
+  for (const result of results) {
+    if (result.status==='fulfilled' && result.value.src.length<=650000) state.pending.push(result.value);
+  }
+  state.status=results.some(result=>result.status==='rejected')?'Alguna imagen no se pudo abrir. Prueba con un archivo JPG o PNG.':
+    state.pending.length?'Imágenes listas. Escribe tu mensaje y pulsa Conversar o Crear versión.':'No se pudo adjuntar la imagen. Prueba con una más pequeña.';
+  aiUploads--;
+  if (draft && assistantState()===state) renderAssistant();
+};
+function requestMessages(state,input,mode) {
+  const text=input || (mode==='draft'?'Redacta una versión clara y concisa con los datos que ya te di.':'Revisa las imágenes adjuntas y ayúdame a preparar la carta.');
+  const content=[{type:'text',text},...state.pending.map(photo=>({type:'image_url',image_url:{url:photo.src}}))];
+  return {role:'user',content};
+}
+async function sendAssistant(mode,retry=false) {
+  if (!draft || aiBusy || aiUploads) return;
+  const state=assistantState();
+  const code=$('ai-access').value.trim();
+  if (!code) {
+    $('ai-access-settings').open=true;
+    $('ai-access').focus();
+    state.status='Introduce el código de acceso familiar para conversar con la IA.';
+    $('ai-status').textContent=state.status;
+    return;
+  }
+  rememberAccess();
+  const input=$('ai-message').value.trim();
+  if (!retry && !input && !state.pending.length && !(mode==='draft' && state.messages.length)) {
+    $('ai-message').focus(); return;
+  }
+  const pending=retry?state.failed:{mode,message:requestMessages(state,input,mode),photos:[...state.pending]};
+  if (!pending) return;
+  const messages=[...state.messages,pending.message];
+  if (messages.length>24) {
+    state.status='Esta conversación llegó a su límite. Usa tu última versión y comienza una nueva conversación.';
+    renderAssistant(); return;
+  }
+  if (JSON.stringify(messages).length>3200000) {
+    state.status='Hay demasiadas imágenes en esta conversación. Inicia otra o adjunta menos imágenes.';
+    renderAssistant(); return;
+  }
+  state.failed=pending;
+  state.status=pending.mode==='chat'?'El asistente está leyendo tu mensaje…':'Preparando una nueva versión de la carta…';
+  aiBusy=true; aiController=new AbortController();
+  const timer=setTimeout(()=>aiController?.abort(),60000);
+  renderAssistant();
+  try {
+    const response=await fetch(assistantUrl,{
+      method:'POST',headers:{'Content-Type':'application/json','X-DZ-Access':code},
+      body:JSON.stringify({kind,mode:pending.mode,messages}),signal:aiController.signal
+    });
+    const output=await response.json().catch(()=>{throw new Error('No se pudo conectar con el asistente. Tu mensaje sigue disponible.');});
+    if (!response.ok) {
+      if (response.status===401) $('ai-access-settings').open=true;
+      throw new Error(output.error||'No se pudo completar la solicitud.');
+    }
+    if (typeof output.reply!=='string') throw new Error('El asistente devolvió una respuesta incompleta.');
+    if (output.letter && !['title','recipient','subject','body'].every(key=>typeof output.letter[key]==='string')) throw new Error('La carta está incompleta. Inténtalo de nuevo.');
+    state.messages.push(pending.message);
+    state.images.push(...pending.photos.map(photo=>({...photo,include:false})));
+    let reply=output.reply;
+    if (output.letter) {
+      state.versions.push({...output.letter});
+      state.selected=state.versions.length-1;
+      reply+='\n\nVersión '+state.versions.length+'\n'+[output.letter.title,output.letter.recipient,output.letter.subject,output.letter.body].filter(Boolean).join('\n\n');
+    }
+    state.messages.push({role:'assistant',content:[{type:'text',text:reply}]});
+    state.pending=[];
+    state.input='';
+    state.failed=null;
+    state.status=output.letter?'Versión '+state.versions.length+' lista. Puedes pedir ajustes o usarla en el editor.':'Puedes seguir conversando o crear una versión de la carta.';
+  } catch(error) {
+    state.status=error.name==='AbortError'?'Solicitud detenida. Tu mensaje sigue disponible para reenviarlo.':error.message;
+  } finally {
+    clearTimeout(timer);
+    aiBusy=false; aiController=null;
+    renderAssistant();
+    $('ai-conversation').scrollTop=$('ai-conversation').scrollHeight;
+  }
+}
+$('ai-form').onsubmit=event=>{event.preventDefault();sendAssistant('chat');};
+$('ai-draft').onclick=()=>sendAssistant('draft');
+$('ai-retry').onclick=()=>sendAssistant(assistantState().failed?.mode||'chat',true);
+$('ai-cancel').onclick=()=>aiController?.abort();
+$('ai-new').onclick=()=>{
+  if (!confirm('¿Iniciar otra conversación? Las versiones y mensajes de este tipo de carta se borrarán de esta pestaña.')) return;
+  draft.assistant=null;renderAssistant();
+};
+function versionText(version) {
+  return [version.title,version.recipient,version.subject?'REF.: '+version.subject:'',version.body].filter(Boolean).join('\n\n');
+}
+$('ai-copy').onclick=async()=>{
+  const version=selectedAssistantVersion();
+  if (!version) return;
+  try {await navigator.clipboard.writeText(versionText(version));$('ai-status').textContent='Texto copiado.';}
+  catch {$('ai-status').textContent='El navegador bloqueó la copia. Puedes seleccionar y copiar el texto de la versión.';}
+};
+$('ai-apply').onclick=()=>{
+  const version=selectedAssistantVersion();
+  if (!version) return;
+  const filled=['source','recipient','subject','title'].some(id=>$(id).value.trim());
+  if (filled && !confirm('¿Reemplazar el texto del editor con esta versión? Tus versiones seguirán disponibles arriba.')) return;
+  $('source').value=version.body;
+  $('recipient').value=version.recipient;
+  $('subject').value=version.subject;
+  $('title').value=version.title;
+  const state=assistantState();
+  for (const photo of state.images.filter(image=>image.include)) {
+    if (!draft.photos.some(existing=>existing.src===photo.src)) draft.photos.push({src:photo.src,width:photo.width,height:photo.height,name:photo.name});
+  }
+  // The existing photo editor uses src, not the AI message's image_url representation.
+  listPhotos();render();
+  $('preview-panel').scrollIntoView({block:'start',behavior:'smooth'});
+  $('ai-status').textContent='La versión está en el editor. Revisa la carta y guarda el Word.';
+};
+$('go-manual').onclick=()=>{$('source').focus({preventScroll:true});$('edit-title').scrollIntoView({block:'start',behavior:'smooth'});};
 
 open(location.hash.slice(1));
 
