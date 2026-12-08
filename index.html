@@ -218,7 +218,7 @@ a.btn{display:inline-block;text-decoration:none}
 <section class="panel edit" aria-labelledby="edit-title">
 <h2 id="edit-title">Preparar el documento</h2>
 <label>Texto de la carta
-<small>Pega el texto final de ChatGPT o redacta tu carta aquí. La fecha y la firma se toman de los campos de esta página. Los asteriscos de formato se convierten en negrita o cursiva.</small>
+<small>Pega el texto final de ChatGPT o redacta tu carta aquí. La fecha y la firma se toman de los campos de esta página. Las tablas copiadas de IA se convierten en cuadros editables. Los asteriscos se convierten en negrita o cursiva.</small>
 <textarea id="source" placeholder="Pega aquí tu carta o informe."></textarea></label>
 <div class="actions"><button type="button" id="format" class="btn">Revisar vista previa</button><button type="button" id="demo" class="btn secondary">Cargar ejemplo</button><button type="button" id="clear" class="btn secondary">Limpiar</button></div>
 <details open>
@@ -592,26 +592,120 @@ function para(text,style={}) {
   return {type:'p',runs:Array.isArray(text) ? text : inline(text),...style};
 }
 
+// Recognize table structure before interpreting ordinary paragraphs or prices.
 function markdownCells(line) {
-  return line.trim().replace(/^\|/,'').replace(/\|$/,'')
-    .replace(/\\\|/g,'\u0000').split('|').map(cell=>cell.trim().replace(/\u0000/g,'|'));
+  const cells=[];
+  let cell='';
+  for (let i=0;i<line.length;i++) {
+    if (line[i]==='\\' && line[i+1]==='|') {cell+='|';i++;}
+    else if (line[i]==='|') {cells.push(cell.trim());cell='';}
+    else cell+=line[i];
+  }
+  cells.push(cell.trim());
+  if (line.trimStart().startsWith('|')) cells.shift();
+  if (/(?<!\\)\|\s*$/.test(line)) cells.pop();
+  return cells;
 }
+function markdownTable(rows) {
+  const count=Math.max(...rows.map(row=>row.length));
+  const line=row=>'| '+Array.from({length:count},(_,i)=>String(row[i]||'')
+    .replace(/\r?\n/g,'<br>').replace(/\|/g,'\\|')).join(' | ')+' |';
+  return [line(rows[0]),line(Array(count).fill('---')),...rows.slice(1).map(line)].join('\n');
+}
+function normalizeTableText(text) {
+  const lines=text.replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ').split('\n');
+  const result=[];
+  for(let i=0;i<lines.length;i++) {
+    if (!lines[i].includes('\t')) {result.push(lines[i]);continue;}
+    const rows=[];
+    const count=lines[i].split('\t').length;
+    let next=i;
+    while(next<lines.length && lines[next].includes('\t') && lines[next].split('\t').length===count) {
+      rows.push(lines[next].split('\t').map(cell=>cell.trim()));next++;
+    }
+    if(rows.length>=2 && count>=2 && count<=12) {result.push(markdownTable(rows));i=next-1;}
+    else result.push(lines[i]);
+  }
+  return result.join('\n');
+}
+function tableFromClipboard(html) {
+  if(!html || !/<table[\s>]/i.test(html)) return null;
+  // A detached template keeps pasted markup inert. Only its text is used.
+  const template=document.createElement('template');
+  template.innerHTML=html;
+  if(!template.content.querySelector('table')) return null;
+  function content(node) {
+    if(node.nodeType===3) return node.textContent;
+    if(node.nodeType!==1 && node.nodeType!==11) return '';
+    const tag=node.nodeName.toLowerCase();
+    if(['script','style','noscript','iframe','object'].includes(tag)) return '';
+    if(tag==='br') return '\n';
+    if(tag==='table') {
+      const rows=[];
+      const spans=[];
+      for(const tr of node.querySelectorAll('tr')) {
+        if(tr.closest('table')!==node) continue;
+        const row=[];
+        let col=0;
+        const occupied=spans.map(value=>value>0);
+        for(let i=0;i<spans.length;i++) if(spans[i]>0) {row[i]='';spans[i]--;}
+        for(const td of Array.from(tr.children).filter(cell=>/^(TD|TH)$/.test(cell.nodeName))) {
+          while(occupied[col]) col++;
+          const width=Math.min(12,Math.max(1,Number(td.getAttribute('colspan'))||1));
+          const height=Math.min(100,Math.max(1,Number(td.getAttribute('rowspan'))||1));
+          row[col]=Array.from(td.childNodes).map(content).join('').trim();
+          for(let i=0;i<width;i++) {
+            if(i) row[col+i]='';
+            if(height>1) spans[col+i]=height-1;
+          }
+          col+=width;
+        }
+        if(row.length) rows.push(row);
+      }
+      if(!rows.length) return '';
+      if(Math.max(...rows.map(row=>row.length))>12) return '\n'+rows.map(row=>row.join(' — ')).join('\n')+'\n';
+      return '\n\n'+markdownTable(rows)+'\n\n';
+    }
+    let text=Array.from(node.childNodes).map(content).join('');
+    if(tag==='b'||tag==='strong') text=text.trim()?'**'+text+'**':text;
+    if(tag==='i'||tag==='em') text=text.trim()?'*'+text+'*':text;
+    if(/^h[1-6]$/.test(tag)) return '\n\n'+ '#'.repeat(Number(tag[1]))+' '+text.trim()+'\n\n';
+    if(tag==='li') return '\n• '+text.trim()+'\n';
+    if(['p','div','section','article','ul','ol','pre','blockquote'].includes(tag)) return '\n'+text+'\n';
+    return text;
+  }
+  return content(template.content).replace(/\n[ \t]+/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+$('source').addEventListener('paste',event=>{
+  const clipboard=event.clipboardData;
+  if(!clipboard) return;
+  const text=tableFromClipboard(clipboard.getData('text/html'));
+  if(text===null) return; // The usual text paste is parsed by buildModel too.
+  event.preventDefault();
+  const field=$('source');
+  field.setRangeText(text,field.selectionStart,field.selectionEnd,'end');
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+});
 function textBlocks(lines,vecinal) {
   const blocks = [];
-  const source = lines.filter(line => !/^(?:\s*(?:\x60{3,}|~{3,})\s*(?:markdown|text)?\s*|\s*[-–—]{3,}\s*)$/i.test(line));
+  const source = lines.filter(line => !/^(?:\s*(?:\x60{3,}|~{3,})\s*(?:markdown|md|text|plaintext)?\s*|\s*[-–—]{3,}\s*)$/i.test(line));
   const priceStyle = {size:220,line:290};
   const priceHead = ['Concepto / trabajo eléctrico','Precio (Bs)'].map((name,i) => ({items:[para(name,{...priceStyle,bold:true,align:i?'right':'left'})]}));
   for (let index=0;index<source.length;index++) {
     const raw=source[index];
     const header=markdownCells(raw);
     const divider=source[index+1] ? markdownCells(source[index+1]) : [];
-    if (raw.includes('|') && header.length>=2 && header.length<=4 && divider.length===header.length &&
-        divider.every(cell=>/^:?-{3,}:?$/.test(cell))) {
-      const style={size:260,line:330};
-      const rows=[header.map(value=>({items:[para(value,{...style,bold:true})]}))];
-      index+=2;
+    const hasDivider=divider.length===header.length && divider.every(cell=>/^:?-+:?$/.test(cell));
+    const nextRow=source[index+1]||'';
+    const hasRows=nextRow.includes('|') && divider.length===header.length;
+    if (raw.includes('|') && header.length>=2 && header.length<=12 && (hasDivider || hasRows)) {
+      const style={size:240,line:310};
+      const cellText=value=>value.replace(/<br\s*\/?\s*>/gi,'\n');
+      const rows=[header.map(value=>({items:[para(cellText(value),{...style,bold:true})]}))];
+      index+=hasDivider?2:1;
       while (index<source.length && source[index].includes('|') && markdownCells(source[index]).length===header.length) {
-        rows.push(markdownCells(source[index]).map(value=>({items:[para(value,style)]})));
+        rows.push(markdownCells(source[index]).map((value,i)=>({items:[para(cellText(value),{...style,
+          align:hasDivider && /:$/.test(divider[i])?(/^:/.test(divider[i])?'center':'right'):'left'})]})));
         index++;
       }
       index--;
@@ -666,7 +760,7 @@ function buildModel() {
     signers.push(...draft.signers.map(s => Object.fromEntries(Object.entries(s).map(([k,v]) => [k,v.trim()]))).filter(s => s.name));
   }
   const stats = {dates:0,signature:false};
-  const lines = draft.source.replace(/\r\n?/g,'\n').replace(/[\u00a0\u202f]/g,' ').replace(/[\u0000-\u0008\u000b-\u001f]/g,'').split('\n').map(line => line.trim());
+  const lines = normalizeTableText(draft.source).replace(/\r\n?/g,'\n').replace(/[\u00a0\u202f]/g,' ').replace(/[\u0000-\u0008\u000b-\u001f]/g,'').split('\n').map(line => line.trim());
   const extracted = separatePreamble(removeSignature(lines,signers,stats),stats);
   const blocks = [para(dateText(draft.date),{align:'right',after:vecinal?270:320})];
   const title = plain(draft.title || extracted.title || options[kind].title || '');
